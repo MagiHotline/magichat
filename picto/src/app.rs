@@ -215,6 +215,7 @@ impl App {
                 match self.editing_area {
                     CreateRoomBtn => self.state = AppState::CreateRoom,
                     FindRoomBtn => self.state = AppState::FoundRooms,
+                    ClientName => self.state = AppState::Filling,
                     _ => unimplemented!(),
                 }
 
@@ -237,6 +238,7 @@ impl App {
                 }
 
                 self.state = AppState::FoundRooms;
+
                 Ok(())
             }
             _ => Ok(()),

@@ -1,6 +1,7 @@
 use crossterm::event::KeyCode;
 use crossterm::event::KeyEvent;
 
+use crate::app::ActiveArea;
 use crate::app::{App, AppState, InputMode};
 
 // probably will need two states of update, once one in the CHAT and the other one
@@ -19,11 +20,14 @@ pub fn update(app: &mut App, key: KeyEvent) {
                 _ => {}
             },
             InputMode::Editing => match key.code {
-                KeyCode::Enter => {
-                    if let Ok(()) = app.submit() {
-                        app.try_connection()
+                KeyCode::Enter => match app.editing_area {
+                    ActiveArea::ClientName => app.next_field(),
+                    _ => {
+                        if let Ok(()) = app.submit() {
+                            //app.try_connection()
+                        }
                     }
-                }
+                },
                 KeyCode::Char(to_insert) => app.enter_char(to_insert),
                 KeyCode::Backspace => app.delete_char(),
                 KeyCode::Tab => app.next_field(),
