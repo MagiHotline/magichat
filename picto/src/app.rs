@@ -141,6 +141,7 @@ impl App {
         match self.editing_area {
             ActiveArea::ClientName => self.host.name.insert(idx, ch),
             ActiveArea::Input => self.input.insert(idx, ch),
+            ActiveArea::Alias => self.alias.insert(idx, ch),
             _ => return,
         }
         self.move_cursor_right();
@@ -169,6 +170,11 @@ impl App {
                     let before_char_to_delete = self.input.chars().take(from_left_curr_idx);
                     let after_char_to_delete = self.input.chars().skip(current_idx);
                     self.input = before_char_to_delete.chain(after_char_to_delete).collect();
+                }
+                ActiveArea::Alias => {
+                    let before_char_to_delete = self.alias.chars().take(from_left_curr_idx);
+                    let after_char_to_delete = self.alias.chars().skip(current_idx);
+                    self.alias = before_char_to_delete.chain(after_char_to_delete).collect();
                 }
                 _ => return,
             }
@@ -213,7 +219,11 @@ impl App {
                 }
 
                 match self.editing_area {
-                    CreateRoomBtn => self.state = AppState::CreateRoom,
+                    CreateRoomBtn => {
+                        self.state = AppState::CreateRoom;
+                        self.input_mode = InputMode::Normal;
+                        self.editing_area = ActiveArea::Alias;
+                    }
                     FindRoomBtn => self.state = AppState::FoundRooms,
                     ClientName => self.state = AppState::Filling,
                     _ => unimplemented!(),

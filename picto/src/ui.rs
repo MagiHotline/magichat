@@ -133,7 +133,7 @@ pub fn render_create_room_area(app: &mut App, frame: &mut Frame) {
             InputMode::Normal => Style::default(),
             InputMode::Editing => Style::default().fg(Color::Yellow),
         })
-        .block(Block::bordered().title("Host Name"));
+        .block(Block::bordered().title("Room Alias"));
     frame.render_widget(input, alias_area);
 
     // Handle the cursor based of where we are

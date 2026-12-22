@@ -17,6 +17,11 @@ pub fn update(app: &mut App, key: KeyEvent) {
                 KeyCode::Char('q') => app.should_quit = true,
                 KeyCode::Tab => app.next_field(),
                 KeyCode::BackTab => app.previous_field(),
+                KeyCode::Enter => {
+                    if let Ok(()) = app.submit() {
+                        //app.try_connection()
+                    }
+                }
                 _ => {}
             },
             InputMode::Editing => match key.code {
@@ -49,7 +54,35 @@ pub fn update(app: &mut App, key: KeyEvent) {
             _ => {}
         },
         AppState::FoundRooms => todo!(),
-        AppState::CreateRoom => todo!(),
+        AppState::CreateRoom => match app.input_mode {
+            InputMode::Normal => match key.code {
+                KeyCode::Char('e') => {
+                    app.input_mode = InputMode::Editing;
+                }
+                KeyCode::Char('q') => app.should_quit = true,
+                KeyCode::Tab => app.next_field(),
+                KeyCode::BackTab => app.previous_field(),
+                _ => {}
+            },
+            InputMode::Editing => match key.code {
+                KeyCode::Enter => match app.editing_area {
+                    ActiveArea::ClientName => app.next_field(),
+                    _ => {
+                        if let Ok(()) = app.submit() {
+                            //app.try_connection()
+                        }
+                    }
+                },
+                KeyCode::Char(to_insert) => app.enter_char(to_insert),
+                KeyCode::Backspace => app.delete_char(),
+                KeyCode::Tab => app.next_field(),
+                KeyCode::BackTab => app.previous_field(),
+                KeyCode::Left => app.move_cursor_left(),
+                KeyCode::Right => app.move_cursor_right(),
+                KeyCode::Esc => app.input_mode = InputMode::Normal,
+                _ => {}
+            },
+        },
     }
     /*
 
